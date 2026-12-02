@@ -11,7 +11,7 @@ TARGET    = $(BUILD_DIR)/dragon32_diag.rom
 RAW_BIN   = $(BUILD_DIR)/dragon32_diag.bin
 LD_SCRIPT = link.script
 
-SRCS      = $(SRC_DIR)/hw.c $(SRC_DIR)/ram_test.c $(SRC_DIR)/kbd_test.c $(SRC_DIR)/joy_test.c $(SRC_DIR)/rom_test.c $(SRC_DIR)/pia_test.c $(SRC_DIR)/cass_test.c $(SRC_DIR)/vid_test.c $(SRC_DIR)/main.c
+SRCS      = $(SRC_DIR)/hw.c $(SRC_DIR)/ram_test.c $(SRC_DIR)/kbd_test.c $(SRC_DIR)/joy_test.c $(SRC_DIR)/rom_test.c $(SRC_DIR)/pia_test.c $(SRC_DIR)/cass_test.c $(SRC_DIR)/vid_test.c $(SRC_DIR)/snd_test.c $(SRC_DIR)/main.c
 ASMS      = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.s,$(SRCS))
 OBJS      = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SRCS))
 
