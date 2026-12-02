@@ -1,12 +1,15 @@
-// Cartridge-Header für Dragon 32 Autostart an 0xC000
+#include "hw.h"
+
+/* Cartridge header for Dragon 32 autostart at 0xC000 */
 asm void cartridge_header(void) {
     asm {
+        EXTERN _main        // Declare _main as external symbol for linke
         ENDSECTION
         SECTION cart_hdr
-        FCC "DK"            // Magic Bytes für Autostart
-        ORCC #$50           // IRQ und FIRQ sperren (stoppt 50Hz BASIC-IRQ & Cursor)
-        LDS #$0400          // Stack-Pointer unter den Textbildschirm setzen
-        JMP _main           // Sprung ins Hauptprogramm
+        FCC "DK"            // Magic bytes for autostart
+        ORCC #$50           // Disable IRQ and FIRQ (stops 50Hz BASIC IRQ & cursor)
+        LDS #$0400          // Set stack pointer below text screen
+        JMP _main           // Jump to main program
         ENDSECTION
         SECTION code
     }
@@ -68,9 +71,22 @@ unsigned char read_key_matrix(unsigned char col, unsigned char row) {
     return ((rows & row_mask) == 0) ? 1 : 0;
 }
 
+void wait_any_key(void) {
+    delay(15000);
+    while (1) {
+        for (unsigned char c = 0; c < 8; c++) {
+            for (unsigned char r = 0; r < 7; r++) {
+                if (read_key_matrix(c, r)) {
+                    delay(10000);
+                    return;
+                }
+            }
+        }
+    }
+}
+
 void delay(unsigned int count) {
     for (unsigned int i = 0; i < count; i++) {
         asm { NOP }
     }
 }
-
