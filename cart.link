@@ -1,0 +1,10 @@
+section cart_hdr load C000
+section code
+section initgl_start
+section initgl
+section rodata
+section initgl_end
+section program_end
+section rwdata
+section bss
+section zdata
