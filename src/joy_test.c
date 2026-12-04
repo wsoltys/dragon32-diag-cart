@@ -64,6 +64,18 @@ static unsigned char read_joy_buttons(void) {
     return (~(*pia0_row)) & 0x03;
 }
 
+/* Check if any key on the keyboard matrix is pressed */
+static unsigned char is_any_key_pressed(void) {
+    for (unsigned char c = 0; c < 8; c++) {
+        for (unsigned char r = 0; r < 7; r++) {
+            if (read_key_matrix(c, r)) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
 /* Draw static 7x5 box frame for a joystick */
 static void draw_joy_box(unsigned char bx, unsigned char by, const char *title) {
     print_at(bx + 1, by, title, 1);
@@ -80,7 +92,6 @@ static void update_joy_display(unsigned char bx, unsigned char by,
                                unsigned char raw_x, unsigned char raw_y,
                                unsigned char pressed,
                                unsigned char *prev_gx, unsigned char *prev_gy) {
-    /* Map 0..63 cleanly so 31..32 lands exactly on center (gx=3, gy=2) */
     unsigned char gx;
     if (raw_x < 9) gx = 0;
     else if (raw_x < 18) gx = 1;
@@ -97,17 +108,14 @@ static void update_joy_display(unsigned char bx, unsigned char by,
     else if (raw_y <= 51) gy = 3;
     else gy = 4;
 
-    /* Erase previous crosshair if moved */
     if (*prev_gx != 255 && (*prev_gx != gx || *prev_gy != gy)) {
         print_at(bx + 1 + *prev_gx, by + 2 + *prev_gy, " ", 0);
     }
 
-    /* Draw active crosshair */
     print_at(bx + 1 + gx, by + 2 + gy, "+", 1);
     *prev_gx = gx;
     *prev_gy = gy;
 
-    /* Update numeric values & fire button indicator */
     print_dec2(bx + 2, by + 9, raw_x);
     print_dec2(bx + 7, by + 9, raw_y);
     print_at(bx + 1, by + 11, "[ FIRE ]", pressed);
@@ -120,13 +128,13 @@ void run_joystick_test(void) {
     draw_joy_box(3, 2, "LEFT JOY ");
     draw_joy_box(19, 2, "RIGHT JOY");
 
-    print_at(3, 15, "PRESS BREAK (ESC) FOR MENU", 0);
+    print_at(5, 15, "PRESS ANY KEY FOR MENU", 0);
 
     unsigned char prev_lx = 255, prev_ly = 255;
     unsigned char prev_rx = 255, prev_ry = 255;
 
     while (1) {
-        if (read_key_matrix(2, 6)) {
+        if (is_any_key_pressed()) {
             delay(15000);
             return;
         }

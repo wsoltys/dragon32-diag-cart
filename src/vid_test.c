@@ -14,9 +14,6 @@ static void set_vdg_colorset(unsigned char css_alt) {
 
 /* Draw the 8 VDG Semigraphics-4 color bars (4 chars wide each = 32 cols) */
 static void draw_color_bars(unsigned char start_row, unsigned char height) {
-    /* VDG SG4 full-block bytes for colors 0..7:
-     * 0=Green($8F), 1=Yellow($9F), 2=Blue($AF), 3=Red($BF),
-     * 4=Buff($CF),  5=Cyan($DF),   6=Magenta($EF), 7=Orange($FF) */
     const unsigned char sg_colors[8] = {
         0x8F, 0x9F, 0xAF, 0xBF, 0xCF, 0xDF, 0xEF, 0xFF
     };
@@ -46,6 +43,21 @@ static void draw_charset_table(unsigned char start_row) {
     }
 }
 
+/* Check if any key OTHER than SPACE (col 7, row 5) is pressed */
+static unsigned char is_exit_key_pressed(void) {
+    for (unsigned char c = 0; c < 8; c++) {
+        for (unsigned char r = 0; r < 7; r++) {
+            if (c == 7 && r == 5) {
+                continue;
+            }
+            if (read_key_matrix(c, r)) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
 void run_video_test(void) {
     unsigned char css_alt = 0;
     unsigned char space_lock = 0;
@@ -61,11 +73,11 @@ void run_video_test(void) {
     draw_charset_table(9);
 
     print_at(1, 14, "SPACE: COLOR SET 0 (GREEN)", 0);
-    print_at(1, 15, "PRESS BREAK (ESC) FOR MENU", 0);
+    print_at(1, 15, "PRESS ANY OTHER KEY FOR MENU", 0);
 
     while (1) {
-        /* Exit on BREAK / ESC (col 2, row 6) */
-        if (read_key_matrix(2, 6)) {
+        /* Exit on any key except SPACE */
+        if (is_exit_key_pressed()) {
             set_vdg_colorset(0);
             delay(15000);
             return;

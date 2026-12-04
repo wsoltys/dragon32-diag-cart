@@ -24,7 +24,6 @@ static void play_dac_tone(unsigned char step_delay, unsigned int cycles) {
     unsigned char *dac = (unsigned char *)0xFF20;
 
     for (unsigned int c = 0; c < cycles; c++) {
-        /* Ramp 0..63 across all 6 DAC bits to verify ladder linearity */
         for (unsigned char sample = 0; sample < 64; sample += 2) {
             *dac = (sample << 2);
             for (unsigned char d = 0; d < step_delay; d++) {
@@ -40,7 +39,6 @@ static void play_1bit_tone(unsigned int half_period, unsigned int cycles) {
     unsigned char *pia1_b = (unsigned char *)0xFF22;
     unsigned char *pia1_crb = (unsigned char *)0xFF23;
 
-    /* Ensure PIA1 Port B bit 1 (1-bit sound) and bits 3..7 (VDG) are outputs */
     unsigned char orig_crb = *pia1_crb;
     *pia1_crb = orig_crb & 0xFB; /* Select DDRB */
     *pia1_b |= 0xFA;             /* Set bit 1 as output */
@@ -86,37 +84,52 @@ static void run_1bit_beep(void) {
     print_at(1, 10, "STATUS: IDLE              ", 0);
 }
 
+/* Check if any key OTHER than H (0,3), I (1,3), or J (2,3) is pressed */
+static unsigned char is_exit_key_pressed(void) {
+    for (unsigned char c = 0; c < 8; c++) {
+        for (unsigned char r = 0; r < 7; r++) {
+            if (r == 3 && c <= 2) {
+                continue;
+            }
+            if (read_key_matrix(c, r)) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
 void run_sound_test(void) {
     clear_screen();
     print_at(4, 0, "DRAGON 32 AUDIO / DAC TEST", 1);
 
-    print_at(1, 3, "1) 6-BIT DAC SCALE ($FF20)", 0);
-    print_at(1, 5, "2) 1-BIT SOUND BEEP ($FF22)", 0);
-    print_at(1, 7, "3) PLAY BOTH SEQUENTIALLY", 0);
+    print_at(1, 3, "H) 6-BIT DAC SCALE ($FF20)", 0);
+    print_at(1, 5, "I) 1-BIT SOUND BEEP ($FF22)", 0);
+    print_at(1, 7, "J) PLAY BOTH SEQUENTIALLY", 0);
 
     print_at(1, 10, "STATUS: IDLE", 0);
-    print_at(1, 15, "PRESS BREAK (ESC) FOR MENU", 0);
+    print_at(1, 15, "PRESS ANY OTHER KEY FOR MENU", 0);
 
     while (1) {
-        /* Exit on BREAK / ESC (col 2, row 6) */
-        if (read_key_matrix(2, 6)) {
+        /* Exit on any key except H, I, J */
+        if (is_exit_key_pressed()) {
             enable_dac_audio(0);
             delay(15000);
             return;
         }
 
-        /* Option 1: 6-bit DAC scale */
-        if (read_key_matrix(1, 0)) {
+        /* Option H (col 0, row 3): 6-bit DAC scale */
+        if (read_key_matrix(0, 3)) {
             run_dac_scale();
         }
 
-        /* Option 2: 1-bit sound beep */
-        if (read_key_matrix(2, 0)) {
+        /* Option I (col 1, row 3): 1-bit sound beep */
+        if (read_key_matrix(1, 3)) {
             run_1bit_beep();
         }
 
-        /* Option 3: Both tests */
-        if (read_key_matrix(3, 0)) {
+        /* Option J (col 2, row 3): Both tests */
+        if (read_key_matrix(2, 3)) {
             run_dac_scale();
             delay(8000);
             run_1bit_beep();

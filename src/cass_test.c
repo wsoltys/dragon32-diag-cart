@@ -26,6 +26,21 @@ static void draw_activity_bar(unsigned char x, unsigned char y, unsigned int edg
     print_at(x, y, bar, 0);
 }
 
+/* Check if any key OTHER than SPACE (7,5) or R (2,4) is pressed */
+static unsigned char is_exit_key_pressed(void) {
+    for (unsigned char c = 0; c < 8; c++) {
+        for (unsigned char r = 0; r < 7; r++) {
+            if ((c == 7 && r == 5) || (c == 2 && r == 4)) {
+                continue;
+            }
+            if (read_key_matrix(c, r)) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
 void run_cassette_test(void) {
     clear_screen();
     print_at(4, 0, "DRAGON 32 CASSETTE TEST", 1);
@@ -40,7 +55,7 @@ void run_cassette_test(void) {
 
     print_at(1, 12, "SPACE : TOGGLE AUTO/MANUAL", 0);
     print_at(1, 13, "R KEY : MANUAL RELAY ON/OFF", 0);
-    print_at(1, 15, "PRESS BREAK (ESC) FOR MENU", 0);
+    print_at(1, 15, "PRESS ANY OTHER KEY FOR MENU", 0);
 
     unsigned char auto_mode = 1;
     unsigned char relay_on = 0;
@@ -55,8 +70,8 @@ void run_cassette_test(void) {
     set_cassette_relay(0);
 
     while (1) {
-        /* Exit on BREAK / ESC (col 2, row 6) */
-        if (read_key_matrix(2, 6)) {
+        /* Exit on any key except SPACE and R */
+        if (is_exit_key_pressed()) {
             set_cassette_relay(0);
             delay(15000);
             return;
