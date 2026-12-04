@@ -7,6 +7,7 @@
 #include "cass_test.h"
 #include "vid_test.h"
 #include "snd_test.h"
+#include "matrix_test.h"
 
 int main(void) {
     while (1) {
@@ -19,8 +20,9 @@ int main(void) {
         print_at(2, 6, "L) PIA / SYNC / RAM SIZE", 0);
         print_at(2, 7, "M) CASSETTE RELAY & AUDIO", 0);
         print_at(2, 8, "N) VDG VIDEO & COLOR BARS", 0);
-        print_at(2, 9, "O) AUDIO DAC & 1-BIT SOUND", 0);
-        print_at(2, 13, "SELECT OPTION (H-O):", 0);
+        print_at(2, 9, "O) PIA0 RAW MATRIX DEBUG", 0);
+        print_at(2, 10, "P) AUDIO DAC & 1-BIT SOUND", 0);
+        print_at(2, 13, "SELECT OPTION (H-P):", 0);
 
         while (1) {
             /* Row 3 (PA3): Col 0=H, 1=I, 2=J, 3=K, 4=L, 5=M, 6=N, 7=O */
@@ -61,10 +63,16 @@ int main(void) {
             }
             if (read_key_matrix(7, 3)) {
                 delay(10000);
+                run_matrix_test();
+                break;
+            }
+            /* Row 4 (PA4): Col 0=P */
+            if (read_key_matrix(0, 4)) {
+                delay(10000);
                 run_sound_test();
                 break;
             }
-            /* Optional: Taste 'F' (Col 6, Row 2) als zweiter Trigger für Punkt 1 */
+            /* Optional: Key 'F' (Col 6, Row 2) as secondary trigger for RAM test */
             if (read_key_matrix(6, 2)) {
                 delay(10000);
                 run_ram_test();
