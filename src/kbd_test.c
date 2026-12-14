@@ -60,7 +60,7 @@ void run_keyboard_test(void) {
     clear_screen();
     print_at(4, 0, "DRAGON 32 KEYBOARD TEST", 1);
     print_at(4, 12, "PRESSED KEY:", 0);
-    print_at(3, 14, "PRESS BREAK (ESC) FOR MENU", 0);
+    print_at(2, 14, "HOLD H + O TOGETHER FOR MENU", 0);
 
     for (unsigned char r = 0; r < 7; r++) {
         for (unsigned char c = 0; c < 8; c++) {
@@ -71,7 +71,9 @@ void run_keyboard_test(void) {
     unsigned char last_code = 255;
 
     while (1) {
-        if (read_key_matrix(2, 6)) {
+        /* Exit: hold H (col 0, row 3) AND O (col 7, row 3) together
+         * (BREAK is on row PA6, which is currently not working solo) */
+        if (read_key_matrix(0, 3) && read_key_matrix(7, 3)) {
             delay(15000);
             return;
         }

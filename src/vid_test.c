@@ -43,11 +43,11 @@ static void draw_charset_table(unsigned char start_row) {
     }
 }
 
-/* Check if any key OTHER than SPACE (col 7, row 5) is pressed */
+/* Check if any key OTHER than H (col 0, row 3) is pressed */
 static unsigned char is_exit_key_pressed(void) {
     for (unsigned char c = 0; c < 8; c++) {
         for (unsigned char r = 0; r < 7; r++) {
-            if (c == 7 && r == 5) {
+            if (c == 0 && r == 3) {
                 continue;
             }
             if (read_key_matrix(c, r)) {
@@ -72,27 +72,27 @@ void run_video_test(void) {
     print_at(1, 8, "VDG CHARSET (NORM & INVERT):", 0);
     draw_charset_table(9);
 
-    print_at(1, 14, "SPACE: COLOR SET 0 (GREEN)", 0);
+    print_at(1, 14, "H: COLOR SET 0 (GREEN)    ", 0);
     print_at(1, 15, "PRESS ANY OTHER KEY FOR MENU", 0);
 
     while (1) {
-        /* Exit on any key except SPACE */
+        /* Exit on any key except H */
         if (is_exit_key_pressed()) {
             set_vdg_colorset(0);
             delay(15000);
             return;
         }
 
-        /* Toggle VDG CSS bit with SPACE (col 7, row 5) */
-        if (read_key_matrix(7, 5)) {
+        /* Toggle VDG CSS bit with H (col 0, row 3) */
+        if (read_key_matrix(0, 3)) {
             if (space_lock == 0) {
                 space_lock = 1;
                 css_alt ^= 1;
                 set_vdg_colorset(css_alt);
                 if (css_alt) {
-                    print_at(1, 14, "SPACE: COLOR SET 1 (BUFF) ", 1);
+                    print_at(1, 14, "H: COLOR SET 1 (BUFF)     ", 1);
                 } else {
-                    print_at(1, 14, "SPACE: COLOR SET 0 (GREEN)", 0);
+                    print_at(1, 14, "H: COLOR SET 0 (GREEN)    ", 0);
                 }
             }
         } else {

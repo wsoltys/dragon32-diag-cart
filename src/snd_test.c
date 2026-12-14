@@ -84,11 +84,11 @@ static void run_1bit_beep(void) {
     print_at(1, 10, "STATUS: IDLE              ", 0);
 }
 
-/* Check if any key OTHER than H (0,3), I (1,3), or J (2,3) is pressed */
+/* Check if any key OTHER than H (0,3), K (3,3), or L (4,3) is pressed */
 static unsigned char is_exit_key_pressed(void) {
     for (unsigned char c = 0; c < 8; c++) {
         for (unsigned char r = 0; r < 7; r++) {
-            if (r == 3 && c <= 2) {
+            if (r == 3 && (c == 0 || c == 3 || c == 4)) {
                 continue;
             }
             if (read_key_matrix(c, r)) {
@@ -104,14 +104,14 @@ void run_sound_test(void) {
     print_at(4, 0, "DRAGON 32 AUDIO / DAC TEST", 1);
 
     print_at(1, 3, "H) 6-BIT DAC SCALE ($FF20)", 0);
-    print_at(1, 5, "I) 1-BIT SOUND BEEP ($FF22)", 0);
-    print_at(1, 7, "J) PLAY BOTH SEQUENTIALLY", 0);
+    print_at(1, 5, "K) 1-BIT SOUND BEEP ($FF22)", 0);
+    print_at(1, 7, "L) PLAY BOTH SEQUENTIALLY", 0);
 
     print_at(1, 10, "STATUS: IDLE", 0);
     print_at(1, 15, "PRESS ANY OTHER KEY FOR MENU", 0);
 
     while (1) {
-        /* Exit on any key except H, I, J */
+        /* Exit on any key except H, K, L */
         if (is_exit_key_pressed()) {
             enable_dac_audio(0);
             delay(15000);
@@ -123,13 +123,13 @@ void run_sound_test(void) {
             run_dac_scale();
         }
 
-        /* Option I (col 1, row 3): 1-bit sound beep */
-        if (read_key_matrix(1, 3)) {
+        /* Option K (col 3, row 3): 1-bit sound beep */
+        if (read_key_matrix(3, 3)) {
             run_1bit_beep();
         }
 
-        /* Option J (col 2, row 3): Both tests */
-        if (read_key_matrix(2, 3)) {
+        /* Option L (col 4, row 3): Both tests */
+        if (read_key_matrix(4, 3)) {
             run_dac_scale();
             delay(8000);
             run_1bit_beep();

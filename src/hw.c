@@ -100,6 +100,14 @@ void print_hex16(unsigned char x, unsigned char y, unsigned int val) {
     *screen++ = hex[val & 0x0F] | 0x40;
 }
 
+void print_hex8(unsigned char x, unsigned char y, unsigned char val) {
+    const char *hex = "0123456789ABCDEF";
+    unsigned int offset = ((unsigned int)y << 5) + (unsigned int)x;
+    unsigned char *screen = (unsigned char *)0x0400 + offset;
+    *screen++ = hex[(val >> 4) & 0x0F] | 0x40;
+    *screen++ = hex[val & 0x0F] | 0x40;
+}
+
 unsigned char read_key_matrix(unsigned char col, unsigned char row) {
     unsigned char col_mask = 1;
     for (unsigned char c = 0; c < col; c++) {

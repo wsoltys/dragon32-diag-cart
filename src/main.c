@@ -9,73 +9,63 @@
 #include "snd_test.h"
 #include "matrix_test.h"
 
+/*
+ * Menu remapped to the keys currently working on this machine:
+ * H, K, L, M, N, O (row PA3) and P (row PA4).
+ * Keys I and J are NOT used anywhere anymore.
+ * Joystick and cassette tests removed from the menu for now
+ * (code still present, can be re-added later).
+ */
 int main(void) {
     while (1) {
         clear_screen();
         print_at(5, 0, "DRAGON 32 DIAGNOSTICS", 1);
         print_at(2, 2, "H) MARCH-C RAM TEST (32K)", 0);
-        print_at(2, 3, "I) KEYBOARD TEST", 0);
-        print_at(2, 4, "J) JOYSTICK TEST", 0);
-        print_at(2, 5, "K) BASIC ROM CHECKSUM", 0);
-        print_at(2, 6, "L) PIA / SYNC / RAM SIZE", 0);
-        print_at(2, 7, "M) CASSETTE RELAY & AUDIO", 0);
-        print_at(2, 8, "N) VDG VIDEO & COLOR BARS", 0);
-        print_at(2, 9, "O) PIA0 RAW MATRIX DEBUG", 0);
-        print_at(2, 10, "P) AUDIO DAC & 1-BIT SOUND", 0);
-        print_at(2, 13, "SELECT OPTION (H-P):", 0);
+        print_at(2, 3, "K) KEYBOARD TEST", 0);
+        print_at(2, 4, "L) PIA0 RAW MATRIX DEBUG", 0);
+        print_at(2, 5, "M) PIA / SYNC / RAM SIZE", 0);
+        print_at(2, 6, "N) VDG VIDEO & COLOR BARS", 0);
+        print_at(2, 7, "O) BASIC ROM CHECKSUM", 0);
+        print_at(2, 8, "P) AUDIO DAC & 1-BIT SOUND", 0);
+        print_at(2, 10, "(JOY+CASSETTE TESTS OFF)", 0);
+        print_at(2, 13, "SELECT OPTION (H,K-P):", 0);
 
         while (1) {
-            /* Row 3 (PA3): Col 0=H, 1=I, 2=J, 3=K, 4=L, 5=M, 6=N, 7=O */
-            if (read_key_matrix(0, 3)) {
+            /* Row 3 (PA3): Col 0=H, 3=K, 4=L, 5=M, 6=N, 7=O */
+            if (read_key_matrix(0, 3)) {        /* H */
                 delay(10000);
                 run_ram_test();
                 break;
             }
-            if (read_key_matrix(1, 3)) {
+            if (read_key_matrix(3, 3)) {        /* K */
                 delay(10000);
                 run_keyboard_test();
                 break;
             }
-            if (read_key_matrix(2, 3)) {
-                delay(10000);
-                run_joystick_test();
-                break;
-            }
-            if (read_key_matrix(3, 3)) {
-                delay(10000);
-                run_rom_test();
-                break;
-            }
-            if (read_key_matrix(4, 3)) {
-                delay(10000);
-                run_pia_test();
-                break;
-            }
-            if (read_key_matrix(5, 3)) {
-                delay(10000);
-                run_cassette_test();
-                break;
-            }
-            if (read_key_matrix(6, 3)) {
-                delay(10000);
-                run_video_test();
-                break;
-            }
-            if (read_key_matrix(7, 3)) {
+            if (read_key_matrix(4, 3)) {        /* L */
                 delay(10000);
                 run_matrix_test();
                 break;
             }
-            /* Row 4 (PA4): Col 0=P */
-            if (read_key_matrix(0, 4)) {
+            if (read_key_matrix(5, 3)) {        /* M */
                 delay(10000);
-                run_sound_test();
+                run_pia_test();
                 break;
             }
-            /* Optional: Key 'F' (Col 6, Row 2) as secondary trigger for RAM test */
-            if (read_key_matrix(6, 2)) {
+            if (read_key_matrix(6, 3)) {        /* N */
                 delay(10000);
-                run_ram_test();
+                run_video_test();
+                break;
+            }
+            if (read_key_matrix(7, 3)) {        /* O */
+                delay(10000);
+                run_rom_test();
+                break;
+            }
+            /* Row 4 (PA4): Col 0=P */
+            if (read_key_matrix(0, 4)) {        /* P */
+                delay(10000);
+                run_sound_test();
                 break;
             }
         }

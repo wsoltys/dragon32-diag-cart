@@ -1,0 +1,58 @@
+DRAGON 32 DIAG CART - V2 (2026-12-14)
+======================================
+
+NEUE TASTENBELEGUNG (nur funktionierende Tasten H, K, L, M, N, O, P;
+I und J werden nirgends mehr benutzt):
+
+  Hauptmenue:
+    H  = MARCH-C RAM TEST (32K)
+    K  = KEYBOARD TEST
+    L  = PIA0 RAW MATRIX DEBUG
+    M  = PIA / SYNC / RAM SIZE
+    N  = VDG VIDEO & COLOR BARS
+    O  = BASIC ROM CHECKSUM
+    P  = AUDIO DAC & 1-BIT SOUND
+    (Joystick- und Cassette-Test aus dem Menue entfernt,
+     Code ist noch vorhanden)
+
+  Im Keyboard-Test:   Verlassen mit H + O GLEICHZEITIG (vorher BREAK)
+  Im Video-Test:      Farbset-Umschaltung mit H (vorher SPACE),
+                      jede andere Taste = zurueck zum Menue
+  Im Sound-Test:      H = DAC-Tonleiter, K = 1-Bit-Beep, L = beides
+                      (vorher H/I/J), jede andere Taste = Menue
+  Im Matrix-Debug:    Verlassen weiterhin mit H (unveraendert)
+  "PRESS ANY KEY":    unveraendert, jede funktionierende Taste
+
+AENDERUNGEN AM RAM-TEST (ram_test.c):
+
+  1. Low-RAM-Test ($0000-$05FF) laeuft jetzt ZUERST - vorher wurde er
+     nie erreicht, weil der High-Test bei $4000 abbrach. In diesem
+     Bereich liegt u.a. die Rollover-Tabelle der BASIC-Tastaturroutine
+     ($0152-$0159).
+  2. Arbeitsbereich des Low-Tests (Stack-Umzug + Backup) von der
+     DEFEKTEN Bank 1 ($7000/$7FF0) in die geprueft gute Bank 0
+     ($3000/$3FF0) verlegt - der Test ist damit auch bei kaputter
+     Bank 1 lauffaehig und zuverlaessig.
+  3. Fehlerausgabe erweitert:
+       EXPECT : $xx   erwarteter Wert
+       READ   : $xx   tatsaechlich gelesener Wert
+       BADBITS: 00010000  (XOR, binaer, Bit 7 links ... Bit 0 rechts)
+     Jedes 1-Bit in BADBITS benennt genau eine Datenleitung DDx und
+     damit genau EINEN der acht 4116 der betroffenen Bank.
+     Beispiel: BADBITS 00010000 = Bit 4 = Chip an Datenleitung DD4.
+     Zuordnung Bit -> IC per Durchgangspruefer: 4116 Pin 14 (DOUT) /
+     Pin 2 (DIN) gegen die DD-Leitung bzw. gegen Pin 14 des Chips an
+     gleicher Bitposition in der anderen Bank.
+  4. Beim Low-Test wird im Fehlerfall der gelesene Wert ebenfalls
+     angezeigt (READ, hex + binaer).
+
+AENDERUNG AM MATRIX-DEBUG (matrix_test.c):
+
+  Der PA-DRIVE-Test wartet jetzt mehrere Millisekunden vor dem
+  Zuruecklesen (vorher ~4 us). Die Filterkondensatoren an den
+  Feuerknopfleitungen PA0/PA1 laden sich ueber den schwachen
+  A-Seiten-Treiber nur langsam - das vorherige "SHORT! L:03" war
+  damit sehr wahrscheinlich ein Messartefakt. Der Test meldet jetzt
+  nur noch echte (harte/resistive) Kurzschluesse.
+
+BUILD: unveraendert (make, cmoc/lwasm/lwlink in tools/)

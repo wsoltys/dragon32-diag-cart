@@ -22,6 +22,9 @@ static void print_bin8(unsigned char x, unsigned char y, unsigned char val, unsi
  * Test whether PIA0 Port A (PA0..PA6) can be electrically driven by temporarily
  * switching DDRA to outputs and driving $00 and $7F.
  * Detects hard shorts to +5V or GND on the mainboard.
+ * NOTE: settle time increased to several ms so the filter caps on the
+ * joystick fire button lines (PA0/PA1) have time to charge via the weak
+ * port A high-side driver - otherwise they show up as false "stuck low".
  */
 static unsigned char test_pa_pin_drive(unsigned char *stuck_high, unsigned char *stuck_low) {
     unsigned char *pia0_a   = (unsigned char *)0xFF00;
@@ -37,12 +40,12 @@ static unsigned char test_pa_pin_drive(unsigned char *stuck_high, unsigned char 
 
     /* 1. Drive all lines LOW (0) */
     *pia0_a = 0x00;
-    asm { NOP NOP }
+    delay(800);
     unsigned char read_low = (*pia0_a) & 0x7F;
 
     /* 2. Drive all lines HIGH (1) */
     *pia0_a = 0x7F;
-    asm { NOP NOP }
+    delay(800);
     unsigned char read_high = (*pia0_a) & 0x7F;
 
     /* Restore Port A to inputs (default) */
